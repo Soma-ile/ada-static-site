@@ -438,11 +438,22 @@ a{color:var(--green-700)}
         <p id="keyStatus" style="margin-top:12px;font-size:14px"></p>
       </div>
       <div class="s-card">
-        <h3>Natural Voice — ElevenLabs</h3>
-        <p>For a warm, human-sounding voice instead of the robotic browser voice, paste a free ElevenLabs API key. The microphone records your speech and transcribes it with Gemini, so voice works in <b>every browser</b>. Get a free key at <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</p>
-        <div class="fg"><label>ElevenLabs API Key</label><input id="setEleven" type="password" placeholder="sk_..."></div>
-        <div class="fg"><label>Voice ID (optional)</label><input id="setElevenVoice" type="text" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chipbtn primary" onclick="saveEleven()">Save voice key</button><button class="chipbtn sec" onclick="testEleven()">Test voice</button></div>
+        <h3>Natural Voice</h3>
+        <p>Ada speaks with a natural neural voice using your <b>Gemini key</b> above &mdash; no extra setup. The microphone also records your speech and transcribes it with Gemini, so voice works in <b>every browser</b>. Pick a voice below.</p>
+        <div class="fg"><label>Voice (Gemini)</label><select id="setGemVoice">
+          <option value="Vindemiatrix">Vindemiatrix &mdash; gentle</option>
+          <option value="Sulafat">Sulafat &mdash; warm</option>
+          <option value="Callirrhoe">Callirrhoe &mdash; easy-going</option>
+          <option value="Kore">Kore &mdash; clear</option>
+          <option value="Aoede">Aoede &mdash; breezy</option>
+          <option value="Leda">Leda &mdash; youthful</option>
+        </select></div>
+        <details style="margin-bottom:10px"><summary style="cursor:pointer;color:#6b6257">Optional: ElevenLabs override</summary>
+          <p style="font-size:13px;color:#6b6257">Paste an ElevenLabs key to use their voices instead of Gemini.</p>
+          <div class="fg"><label>ElevenLabs API Key</label><input id="setEleven" type="password" placeholder="sk_..."></div>
+          <div class="fg"><label>ElevenLabs Voice ID</label><input id="setElevenVoice" type="text" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)"></div>
+        </details>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chipbtn primary" onclick="saveEleven()">Save voice</button><button class="chipbtn sec" onclick="testEleven()">Test voice</button></div>
         <p id="elevenStatus" style="margin-top:12px;font-size:14px"></p>
       </div>
       <div class="s-card">
@@ -573,7 +584,7 @@ async function submitAuth(ev){ev.preventDefault();
   }
 }
 function seedDb(email){const name=email.split('@')[0].replace(/^./,c=>c.toUpperCase());
-  LS.saveDb(email,{role:'',activeProfileId:'p1',settings:{geminiKey:'',webhookUrl:'',elevenKey:'',elevenVoice:''},
+  LS.saveDb(email,{role:'',activeProfileId:'p1',settings:{geminiKey:'',webhookUrl:'',elevenKey:'',elevenVoice:'',geminiVoice:'Vindemiatrix'},
     profiles:[{id:'p1',name,age:0,conditions:'',caregiverEmail:'',caregiverPhone:'',reminders:[],emergencies:[],chat:[]}]});}
 function finishLogin(email){EMAIL=email;LS.setSession(email);DB=LS.db(email);enterApp();}
 function logout(){stopMic();LS.clearSession();EMAIL=null;DB=null;$('appView').classList.add('hidden');$('roleView').classList.add('hidden');$('authView').classList.remove('hidden');$('aPass').value='';}
@@ -584,7 +595,7 @@ function enterApp(){
   if(!DB.role){showRoleChooser();return;}
   $('roleView').classList.add('hidden');
   $('appView').classList.remove('hidden');
-  $('setKey').value=DB.settings.geminiKey||'';$('setHook').value=DB.settings.webhookUrl||'';$('setEleven').value=DB.settings.elevenKey||'';$('setElevenVoice').value=DB.settings.elevenVoice||'';
+  $('setKey').value=DB.settings.geminiKey||'';$('setHook').value=DB.settings.webhookUrl||'';$('setEleven').value=DB.settings.elevenKey||'';$('setElevenVoice').value=DB.settings.elevenVoice||'';if($('setGemVoice'))$('setGemVoice').value=DB.settings.geminiVoice||'Vindemiatrix';
   applyRole();renderSwitcher();
   nav(DB.role==='caregiver'?'dash':'chat');
 }
@@ -899,19 +910,49 @@ function wavBase64(samples,rate){
   const bytes=new Uint8Array(buffer);let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin);
 }
 
-/* ---------- voice output: ElevenLabs (natural) with browser fallback ---------- */
+/* ---------- voice output: Gemini TTS (default) -> ElevenLabs -> browser ---------- */
 let currentAudio=null;
 async function speak(text){
+  const t=String(text).replace(/[⏰]/g,'');
   const ek=((DB&&DB.settings&&DB.settings.elevenKey)||'').trim();
-  if(ek){
-    try{
-      const voice=((DB.settings.elevenVoice)||'').trim()||'21m00Tcm4TlvDq8ikWAM';
-      const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`,{method:'POST',headers:{'xi-api-key':ek,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:String(text).replace(/[⏰]/g,''),model_id:'eleven_flash_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})});
-      if(r.ok){const blob=await r.blob();if(currentAudio){try{currentAudio.pause();}catch(e){}}currentAudio=new Audio(URL.createObjectURL(blob));currentAudio.play().catch(()=>{});return;}
-      console.warn('elevenlabs',r.status);
-    }catch(e){console.warn('elevenlabs failed',e);}
-  }
-  speakFallback(text);
+  if(ek&&await elevenTts(t))return;
+  if(((DB&&DB.settings&&DB.settings.geminiKey)||'').trim()&&await geminiTts(t))return;
+  speakFallback(t);
+}
+function playBlob(blob){if(currentAudio){try{currentAudio.pause();}catch(e){}}currentAudio=new Audio(URL.createObjectURL(blob));currentAudio.play().catch(()=>{});}
+async function elevenTts(text){
+  const ek=(DB.settings.elevenKey||'').trim();const voice=((DB.settings.elevenVoice)||'').trim()||'21m00Tcm4TlvDq8ikWAM';
+  try{
+    const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`,{method:'POST',headers:{'xi-api-key':ek,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text,model_id:'eleven_flash_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})});
+    if(r.ok){playBlob(await r.blob());return true;}
+    console.warn('elevenlabs',r.status);
+  }catch(e){console.warn('elevenlabs failed',e);}
+  return false;
+}
+async function geminiTts(text){
+  const key=(DB.settings.geminiKey||'').trim();if(!key)return false;
+  const voice=((DB.settings.geminiVoice)||'').trim()||'Vindemiatrix';
+  const body={contents:[{parts:[{text:'Say in a warm, gentle, caring tone: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){console.warn('gemini tts',r.status);return false;}
+    const d=await r.json();
+    const part=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0];
+    const inline=part&&part.inlineData;if(!inline||!inline.data)return false;
+    const rate=parseInt((/rate=(\d+)/.exec(inline.mimeType||'')||[])[1]||'24000',10);
+    const bin=atob(inline.data);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    playBlob(pcmToWavBlob(bytes,rate));return true;
+  }catch(e){console.warn('gemini tts failed',e);return false;}
+}
+function pcmToWavBlob(pcm,rate){
+  const dataLen=pcm.length,buffer=new ArrayBuffer(44+dataLen),view=new DataView(buffer);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)view.setUint8(o+i,str.charCodeAt(i));};
+  w(0,'RIFF');view.setUint32(4,36+dataLen,true);w(8,'WAVE');
+  w(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+  w(36,'data');view.setUint32(40,dataLen,true);
+  new Uint8Array(buffer,44).set(pcm);
+  return new Blob([buffer],{type:'audio/wav'});
 }
 function speakFallback(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(String(text).replace(/[⏰]/g,''));u.rate=.92;u.pitch=1;u.lang='en-US';
@@ -1050,8 +1091,9 @@ async function testKey(){const key=$('setKey').value.trim(),s=$('keyStatus');if(
     if(r.ok){const t=d.candidates?.[0]?.content?.parts?.[0]?.text||'OK';s.innerHTML='<span class="badge2 g">Connected</span> '+esc(t);DB.settings.geminiKey=key;persist();}
     else s.innerHTML='Error '+r.status+': '+esc(d.error?.message||'failed');
   }catch(e){s.textContent='Network error.';}}
-function saveEleven(){DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();persist();$('elevenStatus').innerHTML='<span class="badge2 g">Saved</span>';}
-async function testEleven(){const s=$('elevenStatus');DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();persist();if(!DB.settings.elevenKey){s.textContent='Enter your ElevenLabs key first.';return;}s.textContent='Speaking…';try{await speak('Hello, I am Ada. This is my new voice.');s.innerHTML='<span class="badge2 g">If you heard a natural voice, it works.</span>';}catch(e){s.textContent='Could not play the voice — check the key.';}}
+function saveEleven(){DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();DB.settings.geminiVoice=($('setGemVoice')&&$('setGemVoice').value)||'Vindemiatrix';persist();$('elevenStatus').innerHTML='<span class="badge2 g">Saved</span>';}
+async function testEleven(){const s=$('elevenStatus');DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();DB.settings.geminiVoice=($('setGemVoice')&&$('setGemVoice').value)||'Vindemiatrix';persist();if(!DB.settings.geminiKey&&!DB.settings.elevenKey){s.textContent='Add a Gemini key (or ElevenLabs key) first.';return;}s.textContent='One moment...';try{await speak('Hello, I am Ada. This is my new voice.');s.innerHTML='<span class="badge2 g">If you heard a natural voice, it works.</span>';}catch(e){s.textContent='Could not play the voice.';}}
+
 function saveHook(){DB.settings.webhookUrl=$('setHook').value.trim();persist();$('hookStatus').innerHTML='<span class="badge2 g">Saved</span>';}
 async function testHook(){const hook=$('setHook').value.trim(),s=$('hookStatus');if(!hook){s.textContent='Enter a webhook URL first.';return;}
   DB.settings.webhookUrl=hook;persist();const ok=await dispatchCaregiver(activeProfile(),'TEST ALERT','This is a test alert from Ada.');
