@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ada — Elderly Care Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceae2; --bg-2:#e4e1d6; --surface:#fffdf9; --surface-2:#f7f4ec;
+  --ink:#23211c; --ink-2:#56524a; --muted:#8c877c; --line:#e6e1d6; --line-2:#d8d2c4;
+  --green:#3f7d57; --green-deep:#2f6044; --green-700:#356b4a; --green-soft:#e3efe5; --green-tint:#eef5ee;
+  --amber:#bf7d27; --amber-soft:#f6ead2; --amber-tint:#fbf4e6;
+  --slate:#5a6b86; --slate-soft:#e7eaf1;
+  --red:#c0432f; --red-deep:#a5331f; --red-soft:#f7ddd5; --red-tint:#fcebe5;
+  --serif:'Newsreader',Georgia,serif; --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --sh-sm:0 1px 2px rgba(40,36,28,.05),0 2px 6px rgba(40,36,28,.04);
+  --sh-md:0 4px 12px rgba(40,36,28,.07),0 12px 28px rgba(40,36,28,.06);
+  --sh-lg:0 12px 28px rgba(40,36,28,.10),0 30px 60px rgba(40,36,28,.12);
+  --r:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans);color:var(--ink);
+  background:radial-gradient(1200px 700px at 18% -8%,#f3f1e9 0%,transparent 60%),
+             radial-gradient(1000px 800px at 108% 120%,#e7efe6 0%,transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+.hidden{display:none!important}
+a{color:var(--green-700)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+
+/* ---------------- AUTH ---------------- */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh-lg);padding:40px;width:100%;max-width:440px}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:8px}
+.mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(150deg,var(--green),var(--green-deep));display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);font-size:33px;font-weight:600;box-shadow:0 6px 18px rgba(47,96,68,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.auth-card h1{font-family:var(--serif);font-size:34px;font-weight:600;text-align:center;letter-spacing:-.01em}
+.auth-sub{text-align:center;color:var(--muted);margin-bottom:24px;font-size:15px}
+.tabs{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:5px;gap:4px;margin-bottom:20px}
+.tabs button{flex:1;padding:11px;border-radius:10px;font-size:15px;font-weight:700;color:var(--ink-2);transition:.2s}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:var(--sh-sm)}
+.msg{display:none;padding:12px 15px;border-radius:13px;margin-bottom:15px;font-size:14.5px;font-weight:500}
+.msg.err{display:block;background:var(--red-tint);color:var(--red-deep);border:1px solid var(--red-soft)}
+.msg.ok{display:block;background:var(--green-tint);color:var(--green-700);border:1px solid var(--green-soft)}
+.fg{margin-bottom:15px}
+.fg label{display:block;font-size:14px;font-weight:700;margin-bottom:7px;color:var(--ink-2)}
+.fg input,.fg select{width:100%;padding:13px 15px;font-size:16px;border:1.5px solid var(--line-2);border-radius:13px;outline:none;background:var(--surface);transition:.18s}
+.fg input:focus,.fg select:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.fg small{color:var(--muted);font-size:12.5px}
+.btn-block{width:100%;height:54px;border-radius:16px;font-size:17px;font-weight:700;background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;box-shadow:0 6px 16px rgba(47,96,68,.28);display:flex;align-items:center;justify-content:center;gap:9px;transition:.16s}
+.btn-block:active{transform:scale(.99)}
+.auth-foot{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+
+/* ---------------- ROLE ONBOARDING ---------------- */
+.role-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh-lg);padding:40px clamp(22px,4vw,44px);width:100%;max-width:700px}
+.role-h{font-family:var(--serif);font-size:33px;font-weight:600;text-align:center;letter-spacing:-.01em;margin-top:6px}
+.role-sub{text-align:center;color:var(--muted);margin:8px auto 28px;font-size:15px;max-width:460px;line-height:1.5}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.role-opt{text-align:left;background:var(--surface-2);border:1.6px solid var(--line-2);border-radius:20px;padding:24px;transition:.18s;display:flex;flex-direction:column;gap:9px}
+.role-opt:hover{border-color:var(--green);box-shadow:var(--sh-md);transform:translateY(-2px);background:var(--surface)}
+.role-opt:active{transform:translateY(0)}
+.role-ic{width:54px;height:54px;border-radius:16px;background:var(--green-soft);color:var(--green-deep);display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.role-ic svg{width:27px;height:27px}
+.role-opt h3{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.15}
+.role-opt p{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.role-opt .go{margin-top:4px;font-size:13.5px;font-weight:700;color:var(--green-700);display:flex;align-items:center;gap:6px}
+.role-opt .go svg{width:15px;height:15px}
+.role-foot{text-align:center;margin-top:22px;font-size:12.5px;color:var(--muted)}
+@media(max-width:560px){.role-grid{grid-template-columns:1fr}}
+
+/* ---------------- TOPBAR / NAV ---------------- */
+.topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px clamp(16px,4vw,40px)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand .mark{width:42px;height:42px;border-radius:13px;font-size:24px}
+.brand h1{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1}
+.brand p{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.pswitch-wrap{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:999px;padding:5px 6px 5px 14px;box-shadow:var(--sh-sm)}
+.pswitch-wrap .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.pswitch{border:none;background:var(--surface-2);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.viewtoggle{display:flex;background:var(--surface);border:1px solid var(--line-2);border-radius:999px;padding:5px;gap:3px;box-shadow:var(--sh-sm);flex-wrap:wrap}
+.viewtoggle button{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--ink-2);transition:.2s}
+.viewtoggle button svg{width:15px;height:15px;opacity:.7}
+.viewtoggle button.on{background:var(--ink);color:#fff;box-shadow:var(--sh-sm)}
+.viewtoggle button.on svg{opacity:1}
+.viewtoggle .logout{color:var(--red-deep)}
+
+.stage{padding:6px clamp(14px,3vw,34px) 36px;display:flex;justify-content:center}
+.scene{display:none;width:100%;justify-content:center}
+.scene.on{display:flex;animation:rise .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------------- CHAT (app column) ---------------- */
+.appcol{position:relative;width:min(460px,100%);height:min(816px,calc(100vh - 116px));min-height:540px;
+  background:var(--surface);border-radius:40px;border:1px solid var(--line);box-shadow:var(--sh-lg);overflow:hidden;display:flex;flex-direction:column}
+.appbar{padding:20px 22px 16px;display:flex;align-items:center;gap:13px;background:linear-gradient(180deg,var(--green-tint),rgba(238,245,238,0));border-bottom:1px solid rgba(230,225,214,.6);position:relative;z-index:5}
+.ada-av{position:relative;width:50px;height:50px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 30%,#fff,var(--green-soft) 70%);border:2px solid #fff;box-shadow:0 3px 10px rgba(47,96,68,.18);display:flex;align-items:center;justify-content:center}
+.ada-av svg{width:26px;height:26px}
+.appbar .who{flex:1;min-width:0}
+.appbar .who h2{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1}
+.appbar .who .st{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green-700);font-weight:600;margin-top:3px}
+.appbar .who .st i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.appbar .menu{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.appbar .menu:hover{background:var(--surface-2)}
+
+.thread{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:13px;scrollbar-width:none}
+.thread::-webkit-scrollbar{display:none}
+.daystamp{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-2);padding:5px 13px;border-radius:999px}
+.m{max-width:85%;animation:pop .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.m.ada{align-self:flex-start}.m.me{align-self:flex-end}
+.bubble{padding:13px 16px;border-radius:22px;font-size:18px;line-height:1.42}
+.m.ada .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:7px;font-family:var(--serif);font-size:20px;color:var(--ink);box-shadow:var(--sh-sm)}
+.m.me .bubble{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;border-bottom-right-radius:7px;box-shadow:0 4px 12px rgba(47,96,68,.25);font-weight:500}
+.m .meta{font-size:11px;color:var(--muted);margin:5px 6px 0;font-weight:500}
+.m.me .meta{text-align:right}
+.etag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--green-soft);color:var(--green-700);font-weight:700}
+.typing{display:flex;gap:5px;padding:15px 17px;background:var(--surface);border:1px solid var(--line);border-radius:22px;border-bottom-left-radius:7px;width:fit-content;box-shadow:var(--sh-sm)}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--green);opacity:.4;animation:blink 1.3s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+.reminder{align-self:stretch;border-radius:20px;padding:16px;border:1px solid var(--amber-soft);background:linear-gradient(180deg,var(--amber-tint),#fff);box-shadow:var(--sh-md);animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.reminder .rhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.reminder .ricon{width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid var(--amber-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:var(--sh-sm)}
+.reminder .ricon svg{width:24px;height:24px;color:var(--amber)}
+.reminder .rt{flex:1}
+.reminder .rt .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.reminder .rt h3{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.1;margin-top:1px}
+.reminder .rsub{font-size:15px;color:var(--ink-2);margin:2px 0 13px}
+.reminder .racts{display:flex;gap:9px}
+.btn{flex:1;height:50px;border-radius:16px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:.16s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;box-shadow:0 4px 12px rgba(47,96,68,.25)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line-2);color:var(--ink-2)}
+.btn svg{width:18px;height:18px}
+
+.composer{padding:14px 16px;border-top:1px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:12px;position:relative;z-index:6}
+.kbd{width:50px;height:58px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex:0 0 auto}
+.kbd:hover{background:#f0ece2}.kbd svg{width:22px;height:22px}
+.micbtn{flex:1;height:58px;border-radius:20px;background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;display:flex;align-items:center;justify-content:center;gap:11px;font-size:18px;font-weight:700;box-shadow:0 6px 16px rgba(47,96,68,.30);transition:.18s}
+.micbtn:active{transform:scale(.98)}.micbtn svg{width:24px;height:24px}
+.txtin{flex:1;height:58px;border-radius:20px;border:1.5px solid var(--line-2);padding:0 18px;font-size:17px;outline:none;background:var(--surface)}
+.txtin:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.sendbtn{width:58px;height:58px;border-radius:20px;background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 6px 16px rgba(47,96,68,.3)}
+.sendbtn svg{width:24px;height:24px}
+.sosbtn{width:58px;height:58px;border-radius:50%;flex:0 0 auto;background:#fff;border:2px solid var(--red);color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:12px;font-weight:800;letter-spacing:.04em;box-shadow:var(--sh-sm);transition:.16s}
+.sosbtn svg{width:18px;height:18px;margin-bottom:1px}
+.sosbtn:hover{background:var(--red-tint)}.sosbtn:active{transform:scale(.94)}
+
+/* listening overlay */
+.listen{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,253,249,.85),rgba(227,239,229,.96));backdrop-filter:blur(10px)}
+.listen.on{display:flex;animation:rise .3s ease}
+.orb{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:30px}
+.orb .core{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,var(--green-soft) 60%,#cfe6d4);box-shadow:0 10px 30px rgba(47,96,68,.25);display:flex;align-items:center;justify-content:center;z-index:2}
+.orb .core svg{width:46px;height:46px;color:var(--green-deep)}
+.orb .pulse{position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);opacity:.5;animation:ripple 2.2s ease-out infinite}
+.orb .pulse:nth-child(2){animation-delay:.7s}.orb .pulse:nth-child(3){animation-delay:1.4s}
+@keyframes ripple{0%{transform:scale(.7);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+.listen h3{font-family:var(--serif);font-size:27px;font-weight:600;color:var(--green-deep)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:42px;margin:18px 0 8px}
+.bars span{width:6px;border-radius:4px;background:var(--green);animation:eq 1s ease-in-out infinite}
+.bars span:nth-child(1){animation-delay:0s}.bars span:nth-child(2){animation-delay:.15s}.bars span:nth-child(3){animation-delay:.3s}.bars span:nth-child(4){animation-delay:.45s}.bars span:nth-child(5){animation-delay:.2s}.bars span:nth-child(6){animation-delay:.35s}.bars span:nth-child(7){animation-delay:.1s}
+@keyframes eq{0%,100%{height:12px}50%{height:38px}}
+.listen .trans{font-size:18px;color:var(--ink-2);font-weight:500;min-height:26px;text-align:center;padding:0 40px}
+.listen .stopbtn{margin-top:28px;padding:14px 34px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;box-shadow:var(--sh-md)}
+
+/* SOS overlay */
+.sos{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 32px;background:linear-gradient(180deg,var(--red-tint),var(--red-soft))}
+.sos.on{display:flex;animation:rise .3s ease}
+.sosring{position:relative;width:184px;height:184px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.sosring svg.track{position:absolute;inset:0;width:184px;height:184px;transform:rotate(-90deg)}
+.sosring .num{font-family:var(--serif);font-size:64px;font-weight:600;color:var(--red-deep);line-height:1}
+.sosring .num small{display:block;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-top:2px}
+.sos h3{font-family:var(--serif);font-size:29px;font-weight:600;color:var(--red-deep);line-height:1.15}
+.sos p{font-size:17px;color:#8a3a2c;margin-top:13px;max-width:280px;line-height:1.45}
+.sos .cancel{margin-top:28px;width:100%;max-width:290px;height:62px;border-radius:20px;background:#fff;color:var(--ink);font-weight:800;font-size:19px;box-shadow:var(--sh-md);display:flex;align-items:center;justify-content:center;gap:9px}
+.sos .cancel svg{width:22px;height:22px;color:var(--green-deep)}
+.sos.done{background:linear-gradient(180deg,var(--green-tint),var(--green-soft))}
+.sos.done h3{color:var(--green-deep)}.sos.done p{color:var(--green-700)}.sos.done .sosring .num{color:var(--green-deep)}
+
+/* ---------------- DASHBOARD ---------------- */
+.dash{width:min(1120px,100%);background:var(--surface);border-radius:26px;border:1px solid var(--line);box-shadow:var(--sh-lg);overflow:hidden}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--surface-2))}
+.dash-top .pt{display:flex;align-items:center;gap:15px}
+.dash-top .pic{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--green-soft) 70%);border:2px solid #fff;box-shadow:var(--sh-sm);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--green-deep)}
+.dash-top h2{font-family:var(--serif);font-size:25px;font-weight:600}
+.dash-top .sub{font-size:13px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:7px}
+.dash-top .sub i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.dash-top .acts{display:flex;gap:10px;flex-wrap:wrap}
+.dash-top .acts button{padding:11px 18px;border-radius:13px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dash-top .acts .call{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;box-shadow:0 4px 12px rgba(47,96,68,.25)}
+.dash-top .acts .call svg{width:16px;height:16px}
+.dash-top .acts .sec{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+.dash-top .acts .sec svg{width:16px;height:16px}
+.dash-body{display:grid;grid-template-columns:1.6fr 1fr;gap:0}
+.dash-main{padding:24px 28px;border-right:1px solid var(--line)}
+.dash-side{padding:24px;background:var(--surface-2)}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh-sm);position:relative;overflow:hidden}
+.stat .lab{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .val{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.05;margin-top:6px}
+.stat .val small{font-size:18px;color:var(--muted);font-weight:500}
+.stat .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-top:8px;padding:3px 10px;border-radius:999px}
+.stat.ok .val{color:var(--green-deep)}.stat.ok .tag{background:var(--green-soft);color:var(--green-700)}
+.stat.warn .val{color:var(--amber)}.stat.warn .tag{background:var(--amber-soft);color:#9a6418}
+.stat.calm .tag{background:var(--green-soft);color:var(--green-700)}
+.sect-h{display:flex;align-items:center;gap:10px;margin:0 0 13px}
+.sect-h h3{font-family:var(--serif);font-size:20px;font-weight:600}
+.sect-h .more{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green-700);cursor:pointer}
+.timeline{display:flex;flex-direction:column}
+.tl{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.tl:last-child{border-bottom:none}
+.tl .dotcol{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+.tl .badge{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.tl .badge svg{width:19px;height:19px}
+.tl.red .badge{background:var(--red-soft);color:var(--red)}
+.tl.amber .badge{background:var(--amber-soft);color:var(--amber)}
+.tl.green .badge{background:var(--green-soft);color:var(--green-deep)}
+.tl.slate .badge{background:var(--slate-soft);color:var(--slate)}
+.tl .stem{flex:1;width:2px;background:var(--line);margin-top:6px}
+.tl:last-child .stem{display:none}
+.tl .body{flex:1;padding-top:2px}
+.tl .body .l1{display:flex;align-items:center;gap:9px}
+.tl .body .l1 b{font-size:15.5px;font-weight:700}
+.tl .body .l1 .time{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.tl .body .l2{font-size:14px;color:var(--ink-2);margin-top:3px;line-height:1.4}
+.tl .body .quote{font-family:var(--serif);font-style:italic;color:var(--green-700)}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh-sm);margin-bottom:18px}
+.side-card h3{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.sched{display:flex;flex-direction:column;gap:11px}
+.sitem{display:flex;align-items:center;gap:12px}
+.sitem .si{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sitem .si svg{width:20px;height:20px}
+.sitem.rx .si{background:var(--amber-soft);color:var(--amber)}
+.sitem.water .si{background:var(--green-soft);color:var(--green-deep)}
+.sitem.appt .si{background:var(--slate-soft);color:var(--slate)}
+.sitem.exercise .si{background:var(--green-soft);color:var(--green-deep)}
+.sitem.custom .si{background:var(--surface-2);color:var(--ink-2)}
+.sitem .stt{flex:1}
+.sitem .stt b{font-size:14.5px;font-weight:700;display:block;line-height:1.2}
+.sitem .stt span{font-size:12.5px;color:var(--muted)}
+.sitem .pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+.pill.g{background:var(--green-soft);color:var(--green-700)}
+.pill.a{background:var(--amber-soft);color:#9a6418}
+.pill.s{background:var(--slate-soft);color:var(--slate)}
+.sitem .pill.del{cursor:pointer;background:var(--red-tint);color:var(--red-deep)}
+.mood{display:flex;flex-direction:column;gap:9px}
+.moodbar{display:flex;align-items:center;gap:10px}
+.moodbar .d{font-size:12px;font-weight:700;color:var(--muted);width:30px}
+.moodbar .track{flex:1;height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.moodbar .fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--green),#67a87f)}
+.moodbar .e{font-size:15px;width:22px;text-align:right}
+.addbtn{width:100%;height:48px;border-radius:14px;border:1.5px dashed var(--line-2);color:var(--green-700);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface)}
+.addbtn:hover{background:var(--green-tint);border-color:var(--green)}.addbtn svg{width:17px;height:17px}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+
+/* ---------------- PROFILES / SETTINGS ---------------- */
+.panel{width:min(1120px,100%)}
+.panel-intro{font-size:15px;color:var(--ink-2);margin-bottom:18px;max-width:760px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--sh-sm)}
+.pcard.active{border:2px solid var(--green);box-shadow:var(--sh-md)}
+.pcard h3{font-family:var(--serif);font-size:22px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pcard .row{margin:5px 0;font-size:14.5px;color:var(--ink-2)}
+.pcard .row b{color:var(--ink)}
+.pcard .pacts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.s-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--sh-sm);margin-bottom:20px;max-width:760px}
+.s-card h3{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:10px}
+.s-card p{color:var(--ink-2);font-size:14.5px;margin-bottom:16px;line-height:1.5}
+.chipbtn{padding:11px 18px;border-radius:13px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.chipbtn.primary{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;box-shadow:0 4px 12px rgba(47,96,68,.22)}
+.chipbtn.sec{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+.chipbtn.danger{background:var(--surface);border:1.5px solid var(--red);color:var(--red-deep)}
+.chipbtn.sm{padding:8px 14px;font-size:13px}
+.badge2{padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.badge2.g{background:var(--green-soft);color:var(--green-700)}
+
+/* day picker */
+.day-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.day-picker label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;background:var(--surface-2);padding:8px 12px;border-radius:11px;cursor:pointer;border:1.5px solid var(--line)}
+.day-picker input{width:16px;height:16px;cursor:pointer}
+
+/* modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(35,33,28,.45);z-index:200;backdrop-filter:blur(3px)}
+.overlay.on{display:block}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:201;width:min(460px,92vw);max-height:90vh;overflow-y:auto;background:var(--surface);border-radius:24px;box-shadow:var(--sh-lg);padding:26px}
+.modal.on{display:block;animation:rise .3s ease}
+.modal h3{font-family:var(--serif);font-size:24px;font-weight:600;margin-bottom:18px}
+.modal .mfoot{display:flex;gap:10px;margin-top:8px}
+
+/* banner / toast */
+.banner{display:none;background:var(--red);color:#fff;padding:13px;text-align:center;font-size:17px;font-weight:700;animation:flash 1.1s infinite}
+.banner.on{display:block}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.72}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:14px 22px;border-radius:16px;font-size:15px;font-weight:600;box-shadow:var(--sh-lg);z-index:300;transition:.3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.footnote{text-align:center;font-size:12px;color:var(--muted);padding:14px;font-weight:500}
+
+@media(max-width:880px){
+  .dash-body{grid-template-columns:1fr}
+  .dash-main{border-right:none;border-bottom:1px solid var(--line)}
+  .brand p{display:none}
+}
+@media(max-width:560px){
+  .stage{padding:4px 0 20px}
+  .appcol{border-radius:0;height:calc(100vh - 132px);border-left:none;border-right:none}
+  .topbar{padding:12px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="mark">a</div></div>
+    <h1>Ada</h1>
+    <p class="auth-sub">Your warm, voice-first care companion</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="showAuthTab('login')">Sign In</button>
+      <button id="tabReg" onclick="showAuthTab('register')">Create Account</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+    <form onsubmit="submitAuth(event)">
+      <div class="fg"><label>Email</label><input type="email" id="aEmail" placeholder="you@example.com" required autocomplete="email"></div>
+      <div class="fg"><label>Password</label><input type="password" id="aPass" placeholder="At least 6 characters" required></div>
+      <button type="submit" class="btn-block" id="authSubmit">Sign In</button>
+    </form>
+    <p class="auth-foot">Runs entirely on this device — your data stays in this browser.</p>
+  </div>
+</div>
+
+<!-- ============ ROLE ONBOARDING ============ -->
+<div id="roleView" class="role-wrap hidden">
+  <div class="role-card">
+    <div class="auth-brand"><div class="mark">a</div></div>
+    <h1 class="role-h">Welcome to Ada</h1>
+    <p class="role-sub">How will Ada be used on this device? This tailors the whole experience — you can change it anytime in Settings.</p>
+    <div class="role-grid">
+      <button class="role-opt" onclick="setRole('receiver')">
+        <div class="role-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg></div>
+        <h3>I'm using it for myself</h3>
+        <p>A calm, voice-first companion. Talk with Ada, get gentle reminders, and reach help quickly with one tap.</p>
+        <span class="go">Start as Companion <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button class="role-opt" onclick="setRole('caregiver')">
+        <div class="role-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="20" x2="21" y2="20"/></svg></div>
+        <h3>I'm a caregiver</h3>
+        <p>Set up care profiles, manage reminders, watch daily wellbeing, and receive emergency alerts for the people you care for.</p>
+        <span class="go">Open Caregiver tools <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+    <p class="role-foot">Companion mode keeps the screen simple for the person being cared for. Caregiver mode unlocks the dashboard and profiles.</p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="hidden">
+  <div class="banner" id="banner">Emergency alert sent — your caregiver has been notified</div>
+  <div class="topbar">
+    <div class="brand"><div class="mark">a</div><div><h1>Ada</h1><p id="brandSub">AI companion &amp; care assistant</p></div></div>
+    <div class="pswitch-wrap" id="pswitchWrap"><span class="lbl">Caring for</span><select class="pswitch" id="pswitch" onchange="switchProfile(this.value)"></select></div>
+    <div class="viewtoggle" id="nav">
+      <button data-v="chat" class="on" onclick="nav('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>Companion</button>
+      <button data-v="dash" onclick="nav('dash')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="20" x2="21" y2="20"/></svg>Caregiver</button>
+      <button data-v="profiles" onclick="nav('profiles')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profiles</button>
+      <button data-v="settings" onclick="nav('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3L13.8 2h-3.6l-.4 2.5a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.3l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3l.4 2.5h3.6l.4-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5A7 7 0 0 0 19 12z"/></svg>Settings</button>
+      <button class="logout" onclick="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- CHAT -->
+    <div class="scene on" id="scene-chat">
+      <div class="appcol">
+        <div class="appbar">
+          <div class="ada-av"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6044" stroke-width="2" stroke-linecap="round"><path d="M12 3c-3 4-3 9 0 14"/><path d="M12 3c3 4 3 9 0 14"/><circle cx="12" cy="20" r="1.6" fill="#2f6044"/></svg></div>
+          <div class="who"><h2>Ada</h2><div class="st"><i></i> Here with you</div></div>
+          <button class="menu" id="appbarMenu" onclick="nav('dash')" aria-label="caregiver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>
+        </div>
+        <div class="thread" id="thread"></div>
+        <div class="composer" id="composer"></div>
+
+        <!-- listening overlay -->
+        <div class="listen" id="listen">
+          <div class="orb"><span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
+            <div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg></div>
+          </div>
+          <h3>I'm listening…</h3>
+          <div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="trans" id="trans">&nbsp;</div>
+          <button class="stopbtn" onclick="stopListening()">Done</button>
+        </div>
+
+        <!-- SOS overlay -->
+        <div class="sos" id="sos">
+          <div class="sosring">
+            <svg class="track" viewBox="0 0 184 184"><circle cx="92" cy="92" r="86" fill="none" stroke="#f0c2b6" stroke-width="8"/><circle id="sosArc" cx="92" cy="92" r="86" fill="none" stroke="#c0432f" stroke-width="8" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="0"/></svg>
+            <div class="num" id="sosNum">5<small>auto-alert</small></div>
+          </div>
+          <h3 id="sosTitle">Getting you help…</h3>
+          <p id="sosText">Alerting your caregiver in a few seconds. Tap below if you're alright.</p>
+          <button class="cancel" id="sosCancel" onclick="cancelSOS()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg> I'm OK — Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="scene" id="scene-dash"><div class="dash" id="dash"></div></div>
+
+    <!-- PROFILES -->
+    <div class="scene" id="scene-profiles"><div class="panel">
+      <p class="panel-intro">Each profile is a person you care for. Switch the active profile to chat, set reminders and view alerts for that person.</p>
+      <button class="chipbtn primary" style="margin-bottom:18px" onclick="openProfileModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Add care profile</button>
+      <div class="pgrid" id="profileGrid"></div>
+    </div></div>
+
+    <!-- SETTINGS -->
+    <div class="scene" id="scene-settings"><div class="panel">
+      <div class="s-card">
+        <h3>AI Brain — Google Gemini</h3>
+        <p>Paste a free Gemini API key to enable full conversational AI. Without it, Ada uses a built-in keyword companion. Get a key free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+        <div class="fg"><label>Gemini API Key</label><input id="setKey" type="password" placeholder="AIza..."></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chipbtn primary" onclick="saveKey()">Save key</button><button class="chipbtn sec" onclick="testKey()">Test connection</button></div>
+        <p id="keyStatus" style="margin-top:12px;font-size:14px"></p>
+      </div>
+      <div class="s-card">
+        <h3>Caregiver Notifications</h3>
+        <p>A browser can't send SMS/email directly. Paste a <b>webhook URL</b> (Zapier, Make, IFTTT, or your own server) and Ada will POST emergency alerts to it — route that webhook to Twilio (SMS) or SendGrid (email). Leave blank to log alerts only.</p>
+        <div class="fg"><label>Alert webhook URL (optional)</label><input id="setHook" type="url" placeholder="https://hooks.zapier.com/..."></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chipbtn primary" onclick="saveHook()">Save webhook</button><button class="chipbtn sec" onclick="testHook()">Send test alert</button></div>
+        <p id="hookStatus" style="margin-top:12px;font-size:14px"></p>
+      </div>
+      <div class="s-card">
+        <h3>Device role</h3>
+        <p>Choose how Ada appears on this device. <b>Companion mode</b> is a simple, voice-first screen for the person being cared for. <b>Caregiver mode</b> adds the dashboard, care profiles and emergency alerts. Set it up as a caregiver, then switch to Companion before handing the device over.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="chipbtn" id="roleBtnRecv" onclick="changeRole('receiver')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg> Companion mode</button>
+          <button class="chipbtn" id="roleBtnCare" onclick="changeRole('caregiver')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="3" y1="20" x2="21" y2="20"/></svg> Caregiver mode</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+  <div class="footnote">Ada · a voice-first elder companion with a caregiver dashboard sharing one care record.</div>
+</div>
+
+<!-- Reminder modal -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="reminderModal">
+  <h3>New reminder</h3>
+  <form onsubmit="saveReminderForm(event)">
+    <div class="fg"><label>Type</label><select id="rType">
+      <option value="medication">Medication</option><option value="hydration">Hydration</option>
+      <option value="appointment">Appointment</option><option value="exercise">Exercise</option><option value="custom">Custom</option></select></div>
+    <div class="fg"><label>Title</label><input id="rTitle" placeholder="e.g. Take blood-pressure tablet" required></div>
+    <div class="fg"><label>Time (24hr)</label><input id="rTime" type="time" required></div>
+    <div class="fg"><label>Repeat on</label>
+      <div class="day-picker" id="dayPicker">
+        <label><input type="checkbox" value="0">Mon</label><label><input type="checkbox" value="1">Tue</label>
+        <label><input type="checkbox" value="2">Wed</label><label><input type="checkbox" value="3">Thu</label>
+        <label><input type="checkbox" value="4">Fri</label><label><input type="checkbox" value="5">Sat</label>
+        <label><input type="checkbox" value="6">Sun</label></div>
+      <small>Leave all unchecked for every day.</small></div>
+    <div class="fg"><label>Description (optional)</label><input id="rDesc" placeholder="e.g. with a glass of water"></div>
+    <div class="mfoot"><button class="btn-block" type="submit" style="height:50px">Save reminder</button><button class="chipbtn sec" type="button" onclick="closeModal()">Cancel</button></div>
+  </form>
+</div>
+
+<!-- Profile modal -->
+<div class="modal" id="profileModal">
+  <h3>New care profile</h3>
+  <form onsubmit="saveProfileForm(event)">
+    <div class="fg"><label>Name *</label><input id="pName" placeholder="e.g. Margaret Reyes" required></div>
+    <div class="fg"><label>Age</label><input id="pAge" type="number" min="0" max="130" placeholder="e.g. 78"></div>
+    <div class="fg"><label>Health conditions (optional)</label><input id="pCond" placeholder="e.g. hypertension, arthritis"></div>
+    <div class="fg"><label>Caregiver email (for alerts)</label><input id="pCEmail" type="email" placeholder="caregiver@example.com"></div>
+    <div class="fg"><label>Caregiver phone (for SMS alerts)</label><input id="pCPhone" type="tel" placeholder="+2348012345678"></div>
+    <div class="mfoot"><button class="btn-block" type="submit" style="height:50px">Save profile</button><button class="chipbtn sec" type="button" onclick="closeModal()">Cancel</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =======================================================================
+   Ada — single-file elderly care assistant (functional + hi-fi design)
+   localStorage:
+     ada_accounts -> {email:{salt,hash}}
+     ada_session  -> email
+     ada_db_<email> -> {activeProfileId,settings:{geminiKey,webhookUrl},profiles:[...]}
+   profile = {id,name,age,conditions,caregiverEmail,caregiverPhone,
+              reminders:[{id,type,title,time,days,desc,active,lastFired,snoozeAt}],
+              emergencies:[{id,trigger,message,notified,resolved,at}],
+              chat:[{role,content,emotion,at}]}
+   ======================================================================= */
+const MODELS=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-lite"];
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const EMERGENCY_KEYWORDS=["help me","emergency","i fell","i've fallen","i have fallen","fell down","fallen down",
+ "chest pain","can't breathe","cannot breathe","heart attack","bleeding","feeling faint","feel faint","i'm dizzy",
+ "feeling dizzy","having a stroke","sos","i need help","call ambulance","call an ambulance","i'm hurt","severe pain","in pain"];
+const SYSTEM_PROMPT=`You are Ada, a warm and caring AI elderly care assistant. You speak simply, clearly, and with patience.
+PERSONALITY: kind, gentle, reassuring; simple language; empathetic; celebrate small wins.
+CAPABILITIES: medication/hydration/appointment/exercise reminders, emergency detection, emotional support, gentle health tips.
+When the user wants a reminder, reply warmly AND append a JSON block:
+\`\`\`json
+{"action":"set_reminder","type":"medication|hydration|appointment|exercise|custom","title":"...","time":"HH:MM","days":"comma list Mon=0..Sun=6, empty=every day","description":"..."}
+\`\`\`
+When you detect an EMERGENCY (falling, chest pain, can't breathe, severe pain, faint, help), reply with care AND append:
+\`\`\`json
+{"action":"emergency","type":"fall|pain|breathing|other","message":"brief"}
+\`\`\`
+Always assess emotion and append:
+\`\`\`json
+{"emotion":"happy|sad|anxious|lonely|neutral|distressed|confused"}
+\`\`\`
+RULES: warm reply FIRST then JSON; never refuse; for medication specifics suggest confirming with their doctor; keep it to 2-3 sentences; use the person's name when known.`;
+
+const LS={
+  accounts:()=>JSON.parse(localStorage.getItem('ada_accounts')||'{}'),
+  saveAccounts:a=>localStorage.setItem('ada_accounts',JSON.stringify(a)),
+  session:()=>localStorage.getItem('ada_session'),
+  setSession:e=>localStorage.setItem('ada_session',e),
+  clearSession:()=>localStorage.removeItem('ada_session'),
+  db:e=>JSON.parse(localStorage.getItem('ada_db_'+e)||'null'),
+  saveDb:(e,d)=>localStorage.setItem('ada_db_'+e,JSON.stringify(d)),
+};
+let DB=null,EMAIL=null,currentView='chat';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const persist=()=>{if(EMAIL&&DB)LS.saveDb(EMAIL,DB);};
+const activeProfile=()=>DB.profiles.find(p=>p.id===DB.activeProfileId)||DB.profiles[0];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- crypto ---------- */
+async function hashPw(p,salt){const d=new TextEncoder().encode(salt+':'+p);const b=await crypto.subtle.digest('SHA-256',d);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+
+/* ---------- auth ---------- */
+let authMode='login';
+function showAuthTab(m){authMode=m;$('tabLogin').classList.toggle('on',m==='login');$('tabReg').classList.toggle('on',m==='register');$('authSubmit').textContent=m==='login'?'Sign In':'Create Account';authMsg('');}
+function authMsg(t,ok){const e=$('authMsg');e.className='msg'+(t?(ok?' ok':' err'):'');e.textContent=t;}
+async function submitAuth(ev){ev.preventDefault();
+  const email=$('aEmail').value.trim().toLowerCase(),pass=$('aPass').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return authMsg('Please enter a valid email address.');
+  if(pass.length<6)return authMsg('Password must be at least 6 characters.');
+  const acc=LS.accounts();
+  if(authMode==='register'){
+    if(acc[email])return authMsg('An account with this email already exists.');
+    const salt=newSalt();acc[email]={salt,hash:await hashPw(pass,salt)};LS.saveAccounts(acc);seedDb(email);finishLogin(email);
+  }else{
+    const a=acc[email];if(!a||a.hash!==await hashPw(pass,a.salt))return authMsg('Invalid email or password.');finishLogin(email);
+  }
+}
+function seedDb(email){const name=email.split('@')[0].replace(/^./,c=>c.toUpperCase());
+  LS.saveDb(email,{role:'',activeProfileId:'p1',settings:{geminiKey:'',webhookUrl:''},
+    profiles:[{id:'p1',name,age:0,conditions:'',caregiverEmail:'',caregiverPhone:'',reminders:[],emergencies:[],chat:[]}]});}
+function finishLogin(email){EMAIL=email;LS.setSession(email);DB=LS.db(email);enterApp();}
+function logout(){stopMic();LS.clearSession();EMAIL=null;DB=null;$('appView').classList.add('hidden');$('roleView').classList.add('hidden');$('authView').classList.remove('hidden');$('aPass').value='';}
+
+/* ---------- shell ---------- */
+function enterApp(){
+  $('authView').classList.add('hidden');
+  if(!DB.role){showRoleChooser();return;}
+  $('roleView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('setKey').value=DB.settings.geminiKey||'';$('setHook').value=DB.settings.webhookUrl||'';
+  applyRole();renderSwitcher();
+  nav(DB.role==='caregiver'?'dash':'chat');
+}
+function showRoleChooser(){$('appView').classList.add('hidden');$('authView').classList.add('hidden');$('roleView').classList.remove('hidden');}
+function setRole(r){DB.role=r;persist();enterApp();}
+function applyRole(){
+  const caregiver=DB.role==='caregiver';
+  document.querySelectorAll('#nav button[data-v]').forEach(b=>{
+    const v=b.dataset.v, show=caregiver||v==='chat'||v==='settings';
+    b.classList.toggle('hidden',!show);
+  });
+  $('pswitchWrap').classList.toggle('hidden',!caregiver);
+  $('appbarMenu').classList.toggle('hidden',!caregiver);
+  $('brandSub').textContent=caregiver?'Caregiver workspace':'Your care companion';
+  updateRoleButtons();
+}
+function updateRoleButtons(){const care=DB&&DB.role==='caregiver';
+  const c=$('roleBtnCare'),r=$('roleBtnRecv');if(!c||!r)return;
+  c.className='chipbtn '+(care?'primary':'sec');
+  r.className='chipbtn '+(care?'sec':'primary');}
+function changeRole(r){if(!DB)return;DB.role=r;persist();applyRole();
+  toast(r==='caregiver'?'Caregiver mode on':'Companion mode on');
+  nav(r==='caregiver'?'dash':'chat');}
+function nav(v){
+  if(DB&&DB.role!=='caregiver'&&(v==='dash'||v==='profiles'))v='chat';
+  currentView=v;
+  ['chat','dash','profiles','settings'].forEach(x=>$('scene-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='chat')renderChat();
+  if(v==='dash')renderDashboard();
+  if(v==='profiles')renderProfiles();
+}
+function renderSwitcher(){$('pswitch').innerHTML=DB.profiles.map(p=>`<option value="${p.id}" ${p.id===DB.activeProfileId?'selected':''}>${esc(p.name)}</option>`).join('');}
+function switchProfile(id){DB.activeProfileId=id;persist();renderSwitcher();if(currentView==='chat')renderChat();else if(currentView==='dash')renderDashboard();else if(currentView==='profiles')renderProfiles();}
+
+/* ---------- chat render ---------- */
+function renderChat(){
+  const p=activeProfile(),t=$('thread');
+  t.innerHTML=`<div class="daystamp">${new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}</div>`;
+  const recent=p.chat.slice(-24);
+  if(!recent.length){greet();}
+  else recent.forEach(m=>appendBubble(m.role==='user'?'me':'ada',m.content,m.emotion,
+       (m.role==='user'?'You':'Ada')+' · '+timeOf(m.at)));
+  renderComposer('voice');scrollThread();
+}
+function timeOf(ts){return new Date(ts||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function appendBubble(who,text,emotion,meta){
+  const d=document.createElement('div');d.className='m '+who;
+  let inner=esc(text).replace(/\n/g,'<br>');
+  if(who==='ada'&&emotion&&emotion!=='neutral')inner+=` <span class="etag">${esc(emotion)}</span>`;
+  d.innerHTML=`<div class="bubble">${inner}</div><div class="meta">${esc(meta||'')}</div>`;
+  $('thread').appendChild(d);scrollThread();return d;
+}
+function scrollThread(){const t=$('thread');t.scrollTop=t.scrollHeight;}
+function greet(){const h=new Date().getHours();const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const p=activeProfile();const who=p.name&&p.name!=='User'?(', '+p.name.split(' ')[0]):'';
+  const text=`${g}${who}. It's lovely to see you — how are you feeling today? You can talk to me, or type if you prefer.`;
+  appendBubble('ada',text,'',`Ada · ${timeOf()}`);speak(text);}
+function showTyping(){const d=document.createElement('div');d.className='m ada';d.id='typingRow';
+  d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';$('thread').appendChild(d);scrollThread();}
+function hideTyping(){const t=$('typingRow');if(t)t.remove();}
+
+/* ---------- composer ---------- */
+function renderComposer(mode){
+  const c=$('composer');
+  if(mode==='text'){
+    c.innerHTML=`<input class="txtin" id="chatInput" placeholder="Type your message…" autocomplete="off">
+      <button class="sendbtn" onclick="sendTyped()" aria-label="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+      <button class="sosbtn" onclick="triggerSOS()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7z"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>SOS</button>`;
+    const i=$('chatInput');i.focus();i.addEventListener('keypress',e=>{if(e.key==='Enter')sendTyped();});
+  }else{
+    c.innerHTML=`<button class="kbd" onclick="renderComposer('text')" aria-label="keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><line x1="6" y1="10" x2="6" y2="10"/><line x1="10" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="14" y2="10"/><line x1="18" y1="10" x2="18" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg></button>
+      <button class="micbtn" id="micBtn" onclick="startListening()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>Tap to talk</button>
+      <button class="sosbtn" onclick="triggerSOS()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7z"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>SOS</button>`;
+    if(!speechSupported){const mb=$('micBtn');mb.onclick=()=>renderComposer('text');mb.lastChild.textContent=' Type a message';}
+  }
+}
+function sendTyped(){const i=$('chatInput');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';handleUserMessage(v);}
+
+async function handleUserMessage(text){
+  const p=activeProfile();
+  appendBubble('me',text,'',`You · ${timeOf()}`);
+  p.chat.push({role:'user',content:text,emotion:'',at:Date.now()});persist();
+  showTyping();
+  const res=await getAdaResponse(text,p);
+  hideTyping();
+  appendBubble('ada',res.response,res.emotion,`Ada · ${timeOf()}`);
+  speak(res.response);
+  p.chat.push({role:'assistant',content:res.response,emotion:res.emotion,at:Date.now()});persist();
+  if(res.emergency)flashBanner();
+}
+
+/* ---------- AI engine ---------- */
+const checkEmergencyKeywords=t=>{t=t.toLowerCase();return EMERGENCY_KEYWORDS.some(k=>t.includes(k));};
+async function getAdaResponse(message,p){
+  const isEmerg=checkEmergencyKeywords(message);
+  const key=(DB.settings.geminiKey||'').trim();
+  if(!key){const r=fallbackResponse(message,p);if(r.emergency)recordEmergency(p,'keyword',message);return r;}
+  try{
+    const history=p.chat.slice(-10),contents=[];let prev=null;
+    for(const m of history.slice(0,-1)){const role=m.role==='user'?'user':'model';if(role===prev)continue;contents.push({role,parts:[{text:m.content}]});prev=role;}
+    if(prev==='user')contents.pop();
+    contents.push({role:'user',parts:[{text:message}]});
+    const sys=buildSystemPrompt(p);let data=null;
+    for(const model of MODELS){
+      try{
+        const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+          {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{maxOutputTokens:300,temperature:0.7}})});
+        if(!resp.ok){console.warn(model,resp.status);continue;}
+        data=await resp.json();break;
+      }catch(e){console.warn(model,e);}
+    }
+    if(!data)throw new Error('all models failed');
+    const raw=((data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[]).map(x=>x.text||'').join('');
+    const blocks=extractJson(raw);const clean=cleanResponse(raw)||"I'm here for you.";
+    let emotion='neutral',handled=false;
+    for(const b of blocks){
+      if(b.emotion)emotion=b.emotion;
+      if(b.action==='set_reminder')addReminderObj(p,{type:b.type||'custom',title:b.title||'Reminder',time:b.time||'12:00',days:b.days||'',desc:b.description||''});
+      else if(b.action==='emergency'){recordEmergency(p,b.type||'other',b.message||'Emergency detected');handled=true;}
+    }
+    if(isEmerg&&!handled)recordEmergency(p,'keyword',message);
+    return {response:clean,emotion,emergency:isEmerg||handled};
+  }catch(e){
+    console.warn('Gemini error',e);const r=fallbackResponse(message,p);if(r.emergency)recordEmergency(p,'keyword',message);
+    r.response+="\n\n(I'm using my backup system right now, but I'm still here for you!)";return r;
+  }
+}
+function buildSystemPrompt(p){
+  const rem=p.reminders.filter(r=>r.active!==false);
+  const rtext=rem.length?rem.map(r=>`- ${r.type}: ${r.title} at ${r.time} (${describeDays(r.days)})`).join('\n'):'None set';
+  return SYSTEM_PROMPT+`\nCurrent time: ${new Date().toLocaleString()}\nPerson: ${JSON.stringify({name:p.name,age:p.age,conditions:p.conditions})}\nActive reminders:\n${rtext}`;
+}
+function extractJson(text){const out=[];let m;
+  const re=/```json\s*(\{[\s\S]*?\})\s*```/g;while((m=re.exec(text))){try{out.push(JSON.parse(m[1]));}catch(e){}}
+  const re2=/(?<!`)(\{"(?:action|emotion)"[\s\S]*?\})(?!`)/g;while((m=re2.exec(text))){try{out.push(JSON.parse(m[1]));}catch(e){}}
+  return out;}
+function cleanResponse(t){return t.replace(/```json[\s\S]*?```/g,'').replace(/(?<!`)\{"(?:action|emotion)"[\s\S]*?\}(?!`)/g,'').trim();}
+function fallbackResponse(message,p){const t=message.toLowerCase();
+  if(checkEmergencyKeywords(t))return{response:"I can hear you need help! I'm alerting your caregiver right now. Stay calm and stay where you are. Help is on the way.",emotion:'distressed',emergency:true};
+  if(/(remind|medication|medicine|pill|tablet)/.test(t))return{response:"I'd love to help you set a medication reminder. Tell me the medication and the time, or add it from the caregiver dashboard.",emotion:'neutral',emergency:false};
+  if(/(water|drink|thirsty|hydrat)/.test(t))return{response:"Staying hydrated is so important. Would you like me to remind you to drink water during the day?",emotion:'neutral',emergency:false};
+  if(/(lonely|alone|miss|sad|depress)/.test(t))return{response:"I'm right here with you, and I care about how you're feeling. It's completely okay to feel this way. Would you like to talk for a little while?",emotion:'sad',emergency:false};
+  if(/(hello|hi|hey|good morning|good afternoon|good evening)/.test(t)){const h=new Date().getHours();const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';return{response:`${g}! I'm Ada. How are you feeling today? I'm here to help with anything you need.`,emotion:'happy',emergency:false};}
+  if(/(appointment|doctor|hospital|clinic|visit)/.test(t))return{response:"I can help you keep track of appointments. When is your next one, and which doctor is it with?",emotion:'neutral',emergency:false};
+  return{response:"I'm here for you. I can help with medication reminders, hydration, appointments, or we can simply chat. What would you like to do?",emotion:'neutral',emergency:false};
+}
+
+/* ---------- reminders ---------- */
+function addReminderObj(p,o){p.reminders.push({id:uid(),type:o.type,title:o.title,time:o.time,days:o.days||'',desc:o.desc||'',active:true,lastFired:'',snoozeAt:0});persist();}
+function describeDays(days){days=(days||'').trim();if(!days)return'Every day';const idx=days.split(',').filter(x=>x!=='').map(Number).sort((a,b)=>a-b);if(idx.join()==='0,1,2,3,4')return'Weekdays';if(idx.join()==='5,6')return'Weekends';return idx.map(i=>DAYS[i]).join(', ');}
+function firesToday(days,wd){days=(days||'').trim();if(!days)return true;return days.split(',').includes(String(wd));}
+function reminderMessage(r){switch(r.type){
+  case'medication':return`Time to take your ${r.title}! ${r.desc||''}`.trim();
+  case'hydration':return'Time to drink some water. Staying hydrated keeps you feeling your best.';
+  case'appointment':return`Reminder: you have an appointment — ${r.title}. ${r.desc||''}`.trim();
+  case'exercise':return`Time for some gentle activity! ${r.title}`;
+  default:return`Reminder: ${r.title}. ${r.desc||''}`.trim();}}
+function reminderTick(){
+  if(!DB)return;const now=new Date();
+  const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const today=now.toISOString().slice(0,10),wd=(now.getDay()+6)%7;let changed=false;
+  DB.profiles.forEach(p=>p.reminders.forEach(r=>{
+    if(r.active===false)return;
+    const due=(r.time===hhmm&&firesToday(r.days,wd)&&r.lastFired!==today)||(r.snoozeAt&&Date.now()>=r.snoozeAt);
+    if(!due)return;
+    if(r.snoozeAt&&Date.now()>=r.snoozeAt)r.snoozeAt=0;else r.lastFired=today;
+    changed=true;fireReminder(p,r);
+  }));
+  if(changed)persist();
+}
+function fireReminder(p,r){
+  speak(reminderMessage(r));
+  if(p.id===DB.activeProfileId&&currentView==='chat'){injectReminderCard(r);}
+  else{toast(`Reminder for ${p.name.split(' ')[0]}: ${r.title}`);}
+}
+function injectReminderCard(r){
+  const k=({medication:'Medication',hydration:'Hydration',appointment:'Appointment',exercise:'Exercise',custom:'Reminder'})[r.type]||'Reminder';
+  const d=document.createElement('div');d.className='reminder';d.dataset.rid=r.id;
+  d.innerHTML=`<div class="rhead"><div class="ricon">${reminderIcon(r.type)}</div>
+    <div class="rt"><div class="k">${k} · ${esc(r.time)}</div><h3>${esc(reminderTitle(r))}</h3></div></div>
+    <div class="rsub">${esc(reminderMessage(r))}</div>
+    <div class="racts">
+      <button class="btn primary" onclick="takeReminder(this,'${r.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg> I've done it</button>
+      <button class="btn ghost" onclick="snoozeReminder(this,'${r.id}')">Snooze 15m</button></div>`;
+  $('thread').appendChild(d);scrollThread();
+}
+function reminderTitle(r){return r.type==='medication'?'Time for your medication':r.type==='hydration'?'Time for some water':r.type==='appointment'?'Appointment reminder':r.title;}
+function reminderIcon(type){
+  if(type==='hydration')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
+  if(type==='appointment')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>';
+  if(type==='exercise')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h12M4 9v6M20 9v6M9 7v10M15 7v10"/></svg>';
+  if(type==='medication')return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 13.5 6-6a2.8 2.8 0 0 0-4-4l-6 6a2.8 2.8 0 0 0 4 4z"/><path d="m13.5 10.5-6 6a2.8 2.8 0 0 1-4-4l6-6"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+}
+function takeReminder(b,id){b.closest('.reminder').remove();
+  const msg="Wonderful — I've marked that as done. Well done for keeping on top of things.";
+  appendBubble('ada',msg,'',`Ada · ${timeOf()}`);speak(msg);
+  const p=activeProfile();p.chat.push({role:'assistant',content:msg,emotion:'happy',at:Date.now()});persist();}
+function snoozeReminder(b,id){b.closest('.reminder').remove();
+  const p=activeProfile(),r=p.reminders.find(x=>x.id===id);if(r){r.snoozeAt=Date.now()+15*60*1000;persist();}
+  const msg="No problem at all — I'll gently remind you again in 15 minutes.";
+  appendBubble('ada',msg,'',`Ada · ${timeOf()}`);speak(msg);}
+
+/* ---------- emergency + notifications ---------- */
+function recordEmergency(p,trigger,message){
+  const e={id:uid(),trigger,message,notified:false,resolved:false,at:Date.now()};
+  p.emergencies.unshift(e);persist();
+  dispatchCaregiver(p,'EMERGENCY ALERT',message).then(n=>{e.notified=n;persist();if(currentView==='dash')renderDashboard();});
+  return e;
+}
+async function dispatchCaregiver(p,subject,message){
+  const hook=(DB.settings.webhookUrl||'').trim();
+  const payload={subject,message,person:p.name,caregiver_email:p.caregiverEmail||'',caregiver_phone:p.caregiverPhone||'',time:new Date().toISOString()};
+  if(!hook){console.log('[notify] (no webhook) would alert caregiver:',payload);return false;}
+  try{await fetch(hook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),mode:'no-cors'});return true;}
+  catch(e){console.warn('[notify] webhook failed',e);return false;}
+}
+
+/* ---------- SOS overlay ---------- */
+let sosInt=null,sosCount=5;
+function triggerSOS(){
+  const sos=$('sos');if(currentView!=='chat')nav('chat');
+  sos.classList.remove('done');sos.classList.add('on');
+  $('sosTitle').textContent='Getting you help…';
+  $('sosText').textContent='Alerting your caregiver in a few seconds. Tap below if you’re alright.';
+  $('sosCancel').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg> I’m OK — Cancel';
+  sosCount=5;const arc=$('sosArc'),C=540;arc.style.strokeDashoffset='0';
+  $('sosNum').innerHTML='5<small>auto-alert</small>';
+  let step=0;clearInterval(sosInt);
+  sosInt=setInterval(()=>{step++;arc.style.strokeDashoffset=(C*(step/5)).toFixed(0);sosCount--;
+    if(sosCount>0)$('sosNum').innerHTML=sosCount+'<small>auto-alert</small>';
+    else{clearInterval(sosInt);sosConnected();}},1000);
+}
+function sosConnected(){
+  const p=activeProfile();const e=recordEmergency(p,'sos_button','SOS button held — emergency alert sent');
+  const notified=(DB.settings.webhookUrl||'').trim()!=='';
+  const sos=$('sos');sos.classList.add('done');
+  $('sosNum').innerHTML='<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#2f6044" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  $('sosTitle').textContent='Help is on the way';
+  $('sosText').textContent=notified?`${p.caregiverEmail||p.caregiverPhone?'Your caregiver has been notified and':'Your caregiver has been alerted and'} will reach you shortly. Stay where you are — you’re not alone.`:'Alert recorded. Set up a caregiver webhook in Settings to send real alerts. Please call for help directly if you need it.';
+  $('sosCancel').innerHTML='Back to Ada';
+  flashBanner();
+}
+function cancelSOS(){
+  const running=sosInt!==null&&$('sosNum').querySelector('small');
+  clearInterval(sosInt);sosInt=null;
+  const sos=$('sos');const wasDone=sos.classList.contains('done');
+  if(!wasDone){const p=activeProfile();const e={id:uid(),trigger:'sos_cancelled',message:'SOS cancelled — marked as a false alarm.',notified:false,resolved:true,at:Date.now()};p.emergencies.unshift(e);persist();if(currentView==='dash')renderDashboard();}
+  sos.classList.remove('on','done');
+}
+function flashBanner(){const b=$('banner');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),8000);}
+
+/* ---------- listening ---------- */
+let recog=null,recording=false,speechSupported=false,finalTranscript='';
+(function initSpeech(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  speechSupported=true;recog=new SR();recog.continuous=false;recog.interimResults=true;recog.lang='en-US';
+  recog.onresult=e=>{let interim='';finalTranscript='';
+    for(let i=0;i<e.results.length;i++){const tr=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=tr;else interim+=tr;}
+    $('trans').textContent=(finalTranscript||interim||'').trim()||' ';};
+  recog.onerror=ev=>{if(ev.error==='not-allowed'){closeListen();toast('Please allow microphone access to use voice.');}};
+  recog.onend=()=>{if(recording)finalizeListen();};
+})();
+function startListening(){
+  if(!speechSupported){renderComposer('text');return;}
+  finalTranscript='';$('trans').textContent=' ';
+  $('listen').classList.add('on');recording=true;try{recog.start();}catch(e){}
+}
+function stopListening(){if(recog&&recording){try{recog.stop();}catch(e){}}else finalizeListen();}
+function finalizeListen(){recording=false;closeListen();
+  const said=(finalTranscript||$('trans').textContent||'').trim();
+  if(said&&said!==' ')handleUserMessage(said);}
+function closeListen(){$('listen').classList.remove('on');}
+function toggleMic(){startListening();}
+function stopMic(){if(recog&&recording){recording=false;try{recog.stop();}catch(e){}}closeListen();}
+
+/* ---------- TTS ---------- */
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[⏰]/g,''));u.rate=.92;u.pitch=1;u.lang='en-US';
+  const v=speechSynthesis.getVoices().find(v=>/female|samantha|zira|google uk english female/i.test(v.name));if(v)u.voice=v;
+  speechSynthesis.speak(u);}
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+/* ---------- dashboard ---------- */
+const MOOD_SCORE={happy:88,neutral:60,calm:72,sad:38,lonely:44,anxious:42,distressed:28,confused:50};
+const MOOD_EMOJI=[[80,'😊'],[68,'🙂'],[55,'😌'],[42,'😐'],[0,'😔']];
+function lastMood(p){for(let i=p.chat.length-1;i>=0;i--){const e=p.chat[i].emotion;if(e&&e!=='neutral')return e;}return 'calm';}
+function moodWord(e){return ({happy:'Bright',calm:'Calm',neutral:'Calm',sad:'Low',lonely:'Lonely',anxious:'Anxious',distressed:'Distressed',confused:'Unsettled'})[e]||'Calm';}
+function emojiFor(score){for(const[th,em]of MOOD_EMOJI)if(score>=th)return em;return '😐';}
+function renderDashboard(){
+  const p=activeProfile();const dash=$('dash');
+  const rem=p.reminders.filter(r=>r.active!==false);
+  const unresolved=p.emergencies.filter(e=>!e.resolved).length;
+  const mood=lastMood(p);const moodOk=MOOD_SCORE[mood]>=55;
+  const initial=esc((p.name||'?').trim().charAt(0).toUpperCase());
+  const lastAt=p.chat.length?p.chat[p.chat.length-1].at:(p.emergencies[0]&&p.emergencies[0].at);
+  const activeAgo=lastAt?relativeTime(lastAt):'no activity yet';
+
+  dash.innerHTML=`
+    <div class="dash-top">
+      <div class="pt"><div class="pic">${initial}</div>
+        <div><h2>${esc(p.name)}</h2><div class="sub"><i></i> Active ${activeAgo} · feeling ${esc(moodWord(mood).toLowerCase())} today</div></div></div>
+      <div class="acts">
+        <button class="sec" onclick="openReminderModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Add reminder</button>
+        ${p.caregiverPhone?`<a class="call" href="tel:${esc(p.caregiverPhone)}" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> Call caregiver</a>`:''}
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="dash-main">
+        <div class="statrow">
+          <div class="stat ok calm"><div class="lab">Overall today</div><div class="val">${esc(moodWord(mood))}</div><div class="tag">${moodOk?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Stable':'Needs a nudge'}</div></div>
+          <div class="stat ${unresolved?'warn':'ok'}"><div class="lab">Reminders</div><div class="val">${rem.length}</div><div class="tag">${rem.length?esc(describeDays(rem[0].days)):'none set'}</div></div>
+          <div class="stat ${unresolved?'warn':'ok'}"><div class="lab">Alerts</div><div class="val">${unresolved}</div><div class="tag">${unresolved?'needs review':'all clear'}</div></div>
+        </div>
+        <div class="sect-h"><h3>Recent activity</h3></div>
+        <div class="timeline">${renderTimeline(p)}</div>
+      </div>
+      <div class="dash-side">
+        <div class="side-card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f7d57" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg> Today's schedule</h3>
+          <div class="sched">${renderSchedule(p,rem)}</div></div>
+        <div class="side-card"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f7d57" stroke-width="2"><path d="M3 17l5-6 4 4 4-7 5 6"/></svg> Mood this week</h3>
+          <div class="mood">${renderMood(p)}</div></div>
+        <button class="addbtn" onclick="openReminderModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Add a new reminder</button>
+      </div>
+    </div>`;
+}
+function relativeTime(ts){const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago';}
+function renderTimeline(p){
+  const events=[];
+  p.emergencies.slice(0,6).forEach(e=>{
+    const red=!e.resolved&&e.trigger!=='sos_cancelled';
+    events.push({at:e.at,cls:red?'red':'green',icon:'<path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7z"/><line x1="12" y1="8" x2="12" y2="13"/>',
+      title:e.trigger==='sos_button'?'SOS triggered':e.trigger==='sos_cancelled'?'SOS cancelled':e.trigger==='keyword'?'Distress detected in chat':'Emergency',
+      sw:2.2,text:esc(e.message)+(e.notified?' · caregiver notified.':'')});});
+  p.chat.filter(m=>m.role==='user').slice(-3).forEach(m=>{
+    events.push({at:m.at,cls:'green',sw:2,icon:'<circle cx="12" cy="12" r="9"/><path d="M8.5 13s1.2 1.5 3.5 1.5S15.5 13 15.5 13"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/>',
+      title:'Check-in',quote:m.content});});
+  if(!events.length)return '<div class="empty">No activity yet. When '+esc((p.name||'this person').split(' ')[0])+' chats with Ada or an alert is raised, it appears here.</div>';
+  events.sort((a,b)=>b.at-a.at);
+  return events.slice(0,6).map(ev=>`<div class="tl ${ev.cls}"><div class="dotcol"><div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${ev.sw}" stroke-linecap="round">${ev.icon}</svg></div><div class="stem"></div></div>
+    <div class="body"><div class="l1"><b>${esc(ev.title)}</b><span class="time">${new Date(ev.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>
+    <div class="l2">${ev.quote?`<span class="quote">"${esc(ev.quote)}"</span>`:ev.text||''}</div></div></div>`).join('');
+}
+function renderSchedule(p,rem){
+  if(!rem.length)return '<div class="empty">No reminders yet. Add one below.</div>';
+  const today=new Date().toISOString().slice(0,10);
+  const cls={medication:'rx',hydration:'water',appointment:'appt',exercise:'exercise',custom:'custom'};
+  const pill={medication:'a',hydration:'g',appointment:'s',exercise:'g',custom:'s'};
+  return rem.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(r=>{
+    const done=r.lastFired===today;
+    return `<div class="sitem ${cls[r.type]||'custom'}"><div class="si">${reminderIcon(r.type)}</div>
+      <div class="stt"><b>${esc(r.title)}</b><span>${esc(r.time)} · ${esc(describeDays(r.days))}${r.desc?' · '+esc(r.desc):''}</span></div>
+      <span class="pill ${done?'g':pill[r.type]||'s'}" title="Click to remove" onclick="removeReminder('${r.id}')" style="cursor:pointer">${done?'Done':'Set'}</span></div>`;
+  }).join('');
+}
+function removeReminder(id){const p=activeProfile();p.reminders=p.reminders.filter(r=>r.id!==id);persist();renderDashboard();toast('Reminder removed');}
+function renderMood(p){
+  const now=new Date();const out=[];
+  for(let i=4;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const key=d.toISOString().slice(0,10);
+    const day=DAYS[(d.getDay()+6)%7];
+    const scores=p.chat.filter(m=>new Date(m.at).toISOString().slice(0,10)===key&&m.emotion&&MOOD_SCORE[m.emotion]!=null).map(m=>MOOD_SCORE[m.emotion]);
+    const score=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
+    out.push(`<div class="moodbar"><span class="d">${day}</span><div class="track"><div class="fill" style="width:${score==null?6:score}%"></div></div><span class="e">${score==null?'·':emojiFor(score)}</span></div>`);}
+  return out.join('');
+}
+
+/* ---------- profiles ---------- */
+function renderProfiles(){
+  $('profileGrid').innerHTML=DB.profiles.map(p=>`<div class="pcard ${p.id===DB.activeProfileId?'active':''}">
+    <h3>${esc(p.name)} ${p.id===DB.activeProfileId?'<span class="badge2 g">Active</span>':''}</h3>
+    <div class="row"><b>Age:</b> ${p.age||'Not set'}</div>
+    <div class="row"><b>Conditions:</b> ${esc(p.conditions||'None recorded')}</div>
+    <div class="row"><b>Caregiver email:</b> ${esc(p.caregiverEmail||'Not set')}</div>
+    <div class="row"><b>Caregiver phone:</b> ${esc(p.caregiverPhone||'Not set')}</div>
+    <div class="pacts">
+      ${p.id!==DB.activeProfileId?`<button class="chipbtn primary sm" onclick="switchProfile('${p.id}')">Switch to this</button>`:''}
+      <button class="chipbtn sec sm" onclick="editProfile('${p.id}')">Edit contact</button>
+      ${DB.profiles.length>1?`<button class="chipbtn danger sm" onclick="deleteProfile('${p.id}')">Delete</button>`:''}
+    </div></div>`).join('');
+}
+function editProfile(id){const p=DB.profiles.find(x=>x.id===id);if(!p)return;
+  const email=prompt('Caregiver email:',p.caregiverEmail||'');if(email===null)return;
+  const phone=prompt('Caregiver phone (e.g. +234...):',p.caregiverPhone||'');if(phone===null)return;
+  p.caregiverEmail=email.trim();p.caregiverPhone=phone.trim();persist();renderProfiles();toast('Caregiver contact updated');}
+function deleteProfile(id){if(DB.profiles.length<=1)return alert('You must keep at least one profile.');
+  if(!confirm('Delete this profile and all its reminders and history?'))return;
+  DB.profiles=DB.profiles.filter(p=>p.id!==id);if(DB.activeProfileId===id)DB.activeProfileId=DB.profiles[0].id;
+  persist();renderSwitcher();renderProfiles();toast('Profile deleted');}
+
+/* ---------- modals ---------- */
+function openModal(id){$('overlay').classList.add('on');$(id).classList.add('on');}
+function closeModal(){$('overlay').classList.remove('on');$('reminderModal').classList.remove('on');$('profileModal').classList.remove('on');}
+function openReminderModal(){$('rType').value='medication';$('rTitle').value='';$('rTime').value='';$('rDesc').value='';
+  document.querySelectorAll('#dayPicker input').forEach(c=>c.checked=false);openModal('reminderModal');}
+function saveReminderForm(ev){ev.preventDefault();const p=activeProfile();
+  const days=[...document.querySelectorAll('#dayPicker input:checked')].map(c=>c.value).join(',');
+  addReminderObj(p,{type:$('rType').value,title:$('rTitle').value.trim(),time:$('rTime').value,days,desc:$('rDesc').value.trim()});
+  closeModal();if(currentView==='dash')renderDashboard();toast('Reminder added');}
+function openProfileModal(){['pName','pAge','pCond','pCEmail','pCPhone'].forEach(i=>$(i).value='');openModal('profileModal');}
+function saveProfileForm(ev){ev.preventDefault();
+  DB.profiles.push({id:uid(),name:$('pName').value.trim(),age:parseInt($('pAge').value)||0,conditions:$('pCond').value.trim(),
+    caregiverEmail:$('pCEmail').value.trim(),caregiverPhone:$('pCPhone').value.trim(),reminders:[],emergencies:[],chat:[]});
+  persist();closeModal();renderSwitcher();renderProfiles();toast('Profile added');}
+
+/* ---------- settings ---------- */
+function saveKey(){DB.settings.geminiKey=$('setKey').value.trim();persist();$('keyStatus').innerHTML='<span class="badge2 g">Saved</span>';}
+async function testKey(){const key=$('setKey').value.trim(),s=$('keyStatus');if(!key){s.textContent='Enter a key first.';return;}
+  s.textContent='Testing…';
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Say hello in one short sentence.'}]}],generationConfig:{maxOutputTokens:30}})});
+    const d=await r.json();
+    if(r.ok){const t=d.candidates?.[0]?.content?.parts?.[0]?.text||'OK';s.innerHTML='<span class="badge2 g">Connected</span> '+esc(t);DB.settings.geminiKey=key;persist();}
+    else s.innerHTML='Error '+r.status+': '+esc(d.error?.message||'failed');
+  }catch(e){s.textContent='Network error.';}}
+function saveHook(){DB.settings.webhookUrl=$('setHook').value.trim();persist();$('hookStatus').innerHTML='<span class="badge2 g">Saved</span>';}
+async function testHook(){const hook=$('setHook').value.trim(),s=$('hookStatus');if(!hook){s.textContent='Enter a webhook URL first.';return;}
+  DB.settings.webhookUrl=hook;persist();const ok=await dispatchCaregiver(activeProfile(),'TEST ALERT','This is a test alert from Ada.');
+  s.innerHTML=ok?'<span class="badge2 g">Test alert dispatched</span>':'Dispatch failed — check the URL.';}
+
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3500);}
+
+/* ---------- boot ---------- */
+setInterval(reminderTick,20000);
+(function boot(){const s=LS.session();if(s&&LS.accounts()[s]&&LS.db(s)){EMAIL=s;DB=LS.db(s);enterApp();}})();
+</script>
+</body>
+</html>

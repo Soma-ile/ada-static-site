@@ -1,0 +1,12 @@
+# Netlify configuration for the Ada single-file static demo.
+# There is no build step — the whole app is one static HTML file.
+[build]
+  publish = "."
+  command = ""
+
+# Long-cache the fonts/app; the HTML itself stays fresh.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
