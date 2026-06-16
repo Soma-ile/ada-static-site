@@ -438,6 +438,14 @@ a{color:var(--green-700)}
         <p id="keyStatus" style="margin-top:12px;font-size:14px"></p>
       </div>
       <div class="s-card">
+        <h3>Natural Voice — ElevenLabs</h3>
+        <p>For a warm, human-sounding voice instead of the robotic browser voice, paste a free ElevenLabs API key. The microphone records your speech and transcribes it with Gemini, so voice works in <b>every browser</b>. Get a free key at <a href="https://elevenlabs.io" target="_blank" rel="noopener">elevenlabs.io</a>.</p>
+        <div class="fg"><label>ElevenLabs API Key</label><input id="setEleven" type="password" placeholder="sk_..."></div>
+        <div class="fg"><label>Voice ID (optional)</label><input id="setElevenVoice" type="text" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chipbtn primary" onclick="saveEleven()">Save voice key</button><button class="chipbtn sec" onclick="testEleven()">Test voice</button></div>
+        <p id="elevenStatus" style="margin-top:12px;font-size:14px"></p>
+      </div>
+      <div class="s-card">
         <h3>Caregiver Notifications</h3>
         <p>A browser can't send SMS/email directly. Paste a <b>webhook URL</b> (Zapier, Make, IFTTT, or your own server) and Ada will POST emergency alerts to it — route that webhook to Twilio (SMS) or SendGrid (email). Leave blank to log alerts only.</p>
         <div class="fg"><label>Alert webhook URL (optional)</label><input id="setHook" type="url" placeholder="https://hooks.zapier.com/..."></div>
@@ -565,7 +573,7 @@ async function submitAuth(ev){ev.preventDefault();
   }
 }
 function seedDb(email){const name=email.split('@')[0].replace(/^./,c=>c.toUpperCase());
-  LS.saveDb(email,{role:'',activeProfileId:'p1',settings:{geminiKey:'',webhookUrl:''},
+  LS.saveDb(email,{role:'',activeProfileId:'p1',settings:{geminiKey:'',webhookUrl:'',elevenKey:'',elevenVoice:''},
     profiles:[{id:'p1',name,age:0,conditions:'',caregiverEmail:'',caregiverPhone:'',reminders:[],emergencies:[],chat:[]}]});}
 function finishLogin(email){EMAIL=email;LS.setSession(email);DB=LS.db(email);enterApp();}
 function logout(){stopMic();LS.clearSession();EMAIL=null;DB=null;$('appView').classList.add('hidden');$('roleView').classList.add('hidden');$('authView').classList.remove('hidden');$('aPass').value='';}
@@ -576,7 +584,7 @@ function enterApp(){
   if(!DB.role){showRoleChooser();return;}
   $('roleView').classList.add('hidden');
   $('appView').classList.remove('hidden');
-  $('setKey').value=DB.settings.geminiKey||'';$('setHook').value=DB.settings.webhookUrl||'';
+  $('setKey').value=DB.settings.geminiKey||'';$('setHook').value=DB.settings.webhookUrl||'';$('setEleven').value=DB.settings.elevenKey||'';$('setElevenVoice').value=DB.settings.elevenVoice||'';
   applyRole();renderSwitcher();
   nav(DB.role==='caregiver'?'dash':'chat');
 }
@@ -651,7 +659,7 @@ function renderComposer(mode){
     c.innerHTML=`<button class="kbd" onclick="renderComposer('text')" aria-label="keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><line x1="6" y1="10" x2="6" y2="10"/><line x1="10" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="14" y2="10"/><line x1="18" y1="10" x2="18" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg></button>
       <button class="micbtn" id="micBtn" onclick="startListening()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>Tap to talk</button>
       <button class="sosbtn" onclick="triggerSOS()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7z"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>SOS</button>`;
-    if(!speechSupported){const mb=$('micBtn');mb.onclick=()=>renderComposer('text');mb.lastChild.textContent=' Type a message';}
+    if(!micSupported){const mb=$('micBtn');mb.onclick=()=>renderComposer('text');mb.lastChild.textContent=' Type a message';}
   }
 }
 function sendTyped(){const i=$('chatInput');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';handleUserMessage(v);}
@@ -830,33 +838,84 @@ function cancelSOS(){
 }
 function flashBanner(){const b=$('banner');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),8000);}
 
-/* ---------- listening ---------- */
-let recog=null,recording=false,speechSupported=false,finalTranscript='';
-(function initSpeech(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  speechSupported=true;recog=new SR();recog.continuous=false;recog.interimResults=true;recog.lang='en-US';
-  recog.onresult=e=>{let interim='';finalTranscript='';
-    for(let i=0;i<e.results.length;i++){const tr=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=tr;else interim+=tr;}
-    $('trans').textContent=(finalTranscript||interim||'').trim()||' ';};
-  recog.onerror=ev=>{if(ev.error==='not-allowed'){closeListen();toast('Please allow microphone access to use voice.');}};
-  recog.onend=()=>{if(recording)finalizeListen();};
-})();
-function startListening(){
-  if(!speechSupported){renderComposer('text');return;}
-  finalTranscript='';$('trans').textContent=' ';
-  $('listen').classList.add('on');recording=true;try{recog.start();}catch(e){}
+/* ---------- voice input: record mic + transcribe via Gemini ----------
+   Works in EVERY browser (Chrome, Edge, Firefox, Brave): records audio with
+   MediaRecorder instead of the Chromium-only Web Speech API, then sends it to
+   Gemini for transcription. */
+const micSupported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let mediaRecorder=null,audioChunks=[],audioStream=null,recording=false;
+async function startListening(){
+  if(!micSupported){renderComposer('text');return;}
+  if(!(DB.settings.geminiKey||'').trim()){toast('Add a Gemini key in Settings to use voice, or type instead.');renderComposer('text');return;}
+  try{audioStream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){toast('Please allow microphone access to use voice.');renderComposer('text');return;}
+  audioChunks=[];mediaRecorder=new MediaRecorder(audioStream);
+  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)audioChunks.push(e.data);};
+  mediaRecorder.onstop=onRecordingStop;mediaRecorder.start();recording=true;
+  $('listen').classList.add('on');$('trans').textContent='Listening… tap Done when you finish.';
 }
-function stopListening(){if(recog&&recording){try{recog.stop();}catch(e){}}else finalizeListen();}
-function finalizeListen(){recording=false;closeListen();
-  const said=(finalTranscript||$('trans').textContent||'').trim();
-  if(said&&said!==' ')handleUserMessage(said);}
+function stopListening(){if(mediaRecorder&&mediaRecorder.state!=='inactive'){$('trans').textContent='Just a moment…';try{mediaRecorder.stop();}catch(e){closeListen();}}else closeListen();}
+async function onRecordingStop(){
+  recording=false;if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
+  const blob=new Blob(audioChunks,{type:(audioChunks[0]&&audioChunks[0].type)||'audio/webm'});
+  let said='';
+  try{const wavB64=await blobToWavBase64(blob);said=await transcribeAudio(wavB64);}catch(e){console.warn('transcription failed',e);}
+  closeListen();
+  if(said&&said.trim())handleUserMessage(said.trim());
+  else toast("I didn't quite catch that — please try again, or type.");
+}
 function closeListen(){$('listen').classList.remove('on');}
-function toggleMic(){startListening();}
-function stopMic(){if(recog&&recording){recording=false;try{recog.stop();}catch(e){}}closeListen();}
+function stopMic(){if(mediaRecorder&&mediaRecorder.state!=='inactive'){try{mediaRecorder.stop();}catch(e){}}if(audioStream)audioStream.getTracks().forEach(t=>t.stop());closeListen();}
+async function transcribeAudio(wavB64){
+  const key=(DB.settings.geminiKey||'').trim();if(!key)return '';
+  const body={contents:[{role:'user',parts:[{inlineData:{mimeType:'audio/wav',data:wavB64}},{text:'Transcribe the spoken words in this audio exactly. Return only the transcript text, with no commentary or quotes. If there is no clear speech, return an empty string.'}]}],generationConfig:{maxOutputTokens:200}};
+  for(const model of ['gemini-2.5-flash','gemini-2.0-flash']){
+    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok){console.warn('stt',model,r.status);continue;}
+      const d=await r.json();
+      return ((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).map(x=>x.text||'').join('').trim();
+    }catch(e){console.warn('stt',model,e);}
+  }
+  return '';
+}
+async function blobToWavBase64(blob){
+  const arr=await blob.arrayBuffer();
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const decoded=await ctx.decodeAudioData(arr.slice(0));ctx.close();
+  const rate=16000;
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(decoded.duration*rate)),rate);
+  const src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start();
+  const rendered=await off.startRendering();
+  return wavBase64(rendered.getChannelData(0),rate);
+}
+function wavBase64(samples,rate){
+  const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)view.setUint8(o+i,str.charCodeAt(i));};
+  w(0,'RIFF');view.setUint32(4,36+samples.length*2,true);w(8,'WAVE');
+  w(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+  w(36,'data');view.setUint32(40,samples.length*2,true);
+  let o=44;for(let i=0;i<samples.length;i++){const x=Math.max(-1,Math.min(1,samples[i]));view.setInt16(o,x<0?x*0x8000:x*0x7FFF,true);o+=2;}
+  const bytes=new Uint8Array(buffer);let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin);
+}
 
-/* ---------- TTS ---------- */
-function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/[⏰]/g,''));u.rate=.92;u.pitch=1;u.lang='en-US';
-  const v=speechSynthesis.getVoices().find(v=>/female|samantha|zira|google uk english female/i.test(v.name));if(v)u.voice=v;
+/* ---------- voice output: ElevenLabs (natural) with browser fallback ---------- */
+let currentAudio=null;
+async function speak(text){
+  const ek=((DB&&DB.settings&&DB.settings.elevenKey)||'').trim();
+  if(ek){
+    try{
+      const voice=((DB.settings.elevenVoice)||'').trim()||'21m00Tcm4TlvDq8ikWAM';
+      const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`,{method:'POST',headers:{'xi-api-key':ek,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:String(text).replace(/[⏰]/g,''),model_id:'eleven_flash_v2_5',voice_settings:{stability:0.5,similarity_boost:0.75}})});
+      if(r.ok){const blob=await r.blob();if(currentAudio){try{currentAudio.pause();}catch(e){}}currentAudio=new Audio(URL.createObjectURL(blob));currentAudio.play().catch(()=>{});return;}
+      console.warn('elevenlabs',r.status);
+    }catch(e){console.warn('elevenlabs failed',e);}
+  }
+  speakFallback(text);
+}
+function speakFallback(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(text).replace(/[⏰]/g,''));u.rate=.92;u.pitch=1;u.lang='en-US';
+  const v=speechSynthesis.getVoices().find(v=>/natural|aria|jenny|google us english|samantha|female|zira/i.test(v.name));if(v)u.voice=v;
   speechSynthesis.speak(u);}
 if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 
@@ -991,6 +1050,8 @@ async function testKey(){const key=$('setKey').value.trim(),s=$('keyStatus');if(
     if(r.ok){const t=d.candidates?.[0]?.content?.parts?.[0]?.text||'OK';s.innerHTML='<span class="badge2 g">Connected</span> '+esc(t);DB.settings.geminiKey=key;persist();}
     else s.innerHTML='Error '+r.status+': '+esc(d.error?.message||'failed');
   }catch(e){s.textContent='Network error.';}}
+function saveEleven(){DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();persist();$('elevenStatus').innerHTML='<span class="badge2 g">Saved</span>';}
+async function testEleven(){const s=$('elevenStatus');DB.settings.elevenKey=$('setEleven').value.trim();DB.settings.elevenVoice=$('setElevenVoice').value.trim();persist();if(!DB.settings.elevenKey){s.textContent='Enter your ElevenLabs key first.';return;}s.textContent='Speaking…';try{await speak('Hello, I am Ada. This is my new voice.');s.innerHTML='<span class="badge2 g">If you heard a natural voice, it works.</span>';}catch(e){s.textContent='Could not play the voice — check the key.';}}
 function saveHook(){DB.settings.webhookUrl=$('setHook').value.trim();persist();$('hookStatus').innerHTML='<span class="badge2 g">Saved</span>';}
 async function testHook(){const hook=$('setHook').value.trim(),s=$('hookStatus');if(!hook){s.textContent='Enter a webhook URL first.';return;}
   DB.settings.webhookUrl=hook;persist();const ok=await dispatchCaregiver(activeProfile(),'TEST ALERT','This is a test alert from Ada.');
